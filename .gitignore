@@ -1,0 +1,4 @@
+# Caches of the Python hygiene, and build output.
+__pycache__/
+*.pyc
+/dist/

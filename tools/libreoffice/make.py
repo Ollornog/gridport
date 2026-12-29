@@ -10,8 +10,8 @@
                              write to <dir>/display-<tag>.json, for each cell, the text LibreOffice displays, whether it
                              holds a VALUE or a TEXT, and its value
 
-Run in a container with LibreOffice and python3-uno, never by hand on a host (in UnderDoc:
-tools/libreoffice/run.sh, see README.md, "Fixtures").
+Run in a container with LibreOffice and python3-uno, never by hand on a host: tools/libreoffice/run.sh, see
+README.md, "Fixtures".
 """
 import json
 import os
