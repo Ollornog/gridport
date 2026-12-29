@@ -1,6 +1,9 @@
-# gridport
+<p align="center"><img src="../docs/gridport.png" width="250" height="250" alt="gridport-Logo"></p>
+<h1 align="center">gridport</h1>
 
-[English](README.md)
+<p align="center"><a href="../README.md">English</a> · <b>Deutsch</b></p>
+
+<p align="right"><a href="https://github.com/Ollornog/gridport/actions/workflows/ci.yml"><img src="https://github.com/Ollornog/gridport/actions/workflows/ci.yml/badge.svg" alt="ci"></a></p>
 
 gridport liest Tabellendokumente als Tabellen, in Go, mit nichts als der Standardbibliothek: SpreadsheetML (`.xlsx`,
 `.xlsm`), OpenDocument (`.ods`) sowie CSV und TSV. Es ist für Server geschrieben, die hochgeladene Dateien lesen, darum
@@ -22,12 +25,18 @@ Speicher zu erschöpfen.
   als CSV, jedes Feld in Anführungszeichen und jeder Text entschärft, den ein Tabellenprogramm als Formel läse
   (`Defuse`).
 
-Stand: Version 0, im Repository von [UnderDoc](https://github.com/Ollornog/UnderDoc), das es nutzt; noch nicht als
-eigenes Modul veröffentlicht. Es schreibt auch neue `.xlsx`- und `.ods`-Dateien (unten).
+- **Schreibt neue Dateien aus Werten.** `WriteXLSX` und `WriteODS` schreiben neue `.xlsx`- und `.ods`-Dateien, die
+  LibreOffice mit Zahlen als Zahlen öffnet (unten); ein Text wird nie zur Formel.
+
+Stand: Version 0. Bis 1.0 kann sich die API noch ändern; [UnderDoc](https://github.com/Ollornog/UnderDoc) nutzt es.
 
 ## Nutzung
 
-Das Beispiel und die API-Übersicht stehen in der [englischen Fassung](README.md#use); Bezeichner und Code sind
+```sh
+go get github.com/Ollornog/gridport@latest
+```
+
+Das Beispiel und die API-Übersicht stehen in der [englischen Fassung](../README.md#use); Bezeichner und Code sind
 dieselben.
 
 Die JSON-Form eines `Workbook` gehört zur API: Ein Programm darf das Gelesene aufheben und wieder laden, ohne die Datei
@@ -94,29 +103,18 @@ Die Tests lesen die geschriebenen Dateien zurück; jede Zelle der LibreOffice-Te
 zeigte (`write_test.go`), und LibreOffice öffnet sie als Zahlen mit ihren Werten und zeigt sie wie gridport (Testdateien,
 oben).
 
-## Umzug in ein eigenes Repository
+## Entwicklung
 
-gridport ist so gebaut, dass der Umzug ein reines Verschieben ist: Der Modulpfad ist schon
-`github.com/Ollornog/gridport`, es importiert nur die Standardbibliothek (`TestOnlyTheStandardLibrary`), und UnderDoc
-importiert es unter diesem Pfad, mit `replace github.com/Ollornog/gridport => ./gridport` in seiner `go.mod`. Ob und
-wann es umzieht, entscheidet der Maintainer. Die Schritte:
+`scripts/check.sh` fährt, was die CI fährt: die Hygiene des Repositorys, gofmt, `go mod tidy`, `go vet`, staticcheck,
+govulncheck und die Tests mit dem Race-Detektor, danach die Rückstandsprüfung. LibreOffice gehört nicht dazu; Testdateien
+und Abnahme liegen eingecheckt und werden von Hand neu erzeugt (Testdateien, oben). Siehe
+[CONTRIBUTING](CONTRIBUTING.de.md); die Entscheidungen stehen in [`backlog/`](../backlog/).
 
-1. Repository `Ollornog/gridport` (MIT) anlegen, mit den üblichen Dateien der öffentlichen Repositories des
-   Maintainers (CI auf `ubuntu-latest` mit `go vet`, staticcheck, govulncheck und `go test -race`, Dependabot für
-   GitHub Actions und Go, `SECURITY.md`, Branch-Schutz).
-2. Historie mitnehmen: In UnderDoc `git subtree split --prefix=gridport -b gridport-split`, diesen Zweig als `main`
-   ins neue Repository pushen. (Die Historie vor dem Herauslösen liegt unter `internal/sheet` von UnderDoc; nur mit
-   `git filter-repo` mitnehmen, wenn sie gewünscht ist.)
-3. Dort die erste Version taggen (`v0.1.0`).
-4. In UnderDoc: `gridport/` entfernen, die `replace`-Zeile, `COPY gridport` im `Dockerfile` und die `!gridport`-Zeilen
-   der `.dockerignore`, den Dependabot-Eintrag für `/gridport`, `scripts/check-gridport.sh` und seinen Schritt in
-   `scripts/check.sh`; dann
-   `go get github.com/Ollornog/gridport@v0.1.0` und `go mod tidy`. Kein Import ändert sich. `cmd/golicenses` führt
-   gridport dann mit seiner Version auf wie jedes andere Modul.
-5. LibreOffice zieht mit: `tools/libreoffice/run.sh` baut sein eigenes Abbild (`tools/libreoffice/Dockerfile`, die
-   Basis für den `docker`-Eintrag von Dependabot); UnderDoc behält nur das Abbild seiner T-1-Messung.
+gridport begann als Tabellenleser von UnderDoc und ist am 2026-12-29 mit seiner Historie herausgelöst worden
+(Entscheidung des Maintainers); sein Modulpfad war von Anfang an `github.com/Ollornog/gridport`, darum änderte sich kein
+Import.
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). gridport nutzt nur die Go-Standardbibliothek (BSD-3-Clause, die Lizenz von Go selbst),
+MIT, siehe [LICENSE](../LICENSE). gridport nutzt nur die Go-Standardbibliothek (BSD-3-Clause, die Lizenz von Go selbst),
 die jedes Go-Programm mitbringt; es fügt keinen fremden Code und keinen Hinweis außer dem eigenen hinzu.

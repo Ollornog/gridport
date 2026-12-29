@@ -1,6 +1,9 @@
-# gridport
+<p align="center"><img src="docs/gridport.png" width="250" height="250" alt="gridport logo"></p>
+<h1 align="center">gridport</h1>
 
-[Deutsch](README.de.md)
+<p align="center"><b>English</b> · <a href="i18n/README.de.md">Deutsch</a></p>
+
+<p align="right"><a href="https://github.com/Ollornog/gridport/actions/workflows/ci.yml"><img src="https://github.com/Ollornog/gridport/actions/workflows/ci.yml/badge.svg" alt="ci"></a></p>
 
 gridport reads spreadsheets into tables, in Go, with nothing but the standard library: SpreadsheetML (`.xlsx`, `.xlsm`),
 OpenDocument (`.ods`), and CSV or TSV. It is written for servers that read files people upload, so every file is
@@ -20,10 +23,16 @@ memory.
   columns, merged cells spanning, pages of rows); `WriteCSV` writes a rectangle as CSV with every field quoted and
   every text that a spreadsheet program would take for a formula defused (`Defuse`).
 
-Status: version 0, inside the repository of [UnderDoc](https://github.com/Ollornog/UnderDoc), which uses it; not
-published as a module of its own yet. It also writes new `.xlsx` and `.ods` files (below).
+- **Writes new files of values.** `WriteXLSX` and `WriteODS` write new `.xlsx` and `.ods` files that LibreOffice opens
+  with their numbers as numbers (below); a text is never a formula.
+
+Status: version 0. The API may still change before 1.0; [UnderDoc](https://github.com/Ollornog/UnderDoc) uses it.
 
 ## Use
+
+```sh
+go get github.com/Ollornog/gridport@latest
+```
 
 ```go
 f, _ := os.Open("budget.xlsx")
@@ -117,27 +126,15 @@ The written files are read back by the tests and show every cell of the LibreOff
 (`write_test.go`), and LibreOffice opens them as numbers with their values and shows them as gridport does (Fixtures,
 above).
 
-## Moving to its own repository
+## Development
 
-gridport is built so that moving it is a move, nothing else: its module path is already `github.com/Ollornog/gridport`,
-it imports only the standard library (`TestOnlyTheStandardLibrary`), and UnderDoc imports it by that path, with
-`replace github.com/Ollornog/gridport => ./gridport` in its `go.mod`. Whether and when it moves is the maintainer's
-decision. The steps:
+`scripts/check.sh` runs what the CI runs: the hygiene of the repository, gofmt, `go mod tidy`, `go vet`, staticcheck,
+govulncheck and the tests with the race detector, then the residue check. LibreOffice is not part of it; the fixtures
+and the acceptance are checked in and made anew by hand (Fixtures, above). See [CONTRIBUTING.md](CONTRIBUTING.md); the
+decisions are in [`backlog/`](backlog/).
 
-1. Create the repository `Ollornog/gridport` (MIT) with the usual files of the maintainer's public repositories (CI on
-   `ubuntu-latest` with `go vet`, staticcheck, govulncheck and `go test -race`, Dependabot for GitHub Actions and Go,
-   `SECURITY.md`, branch protection).
-2. Carry the history over: `git subtree split --prefix=gridport -b gridport-split` in UnderDoc, then push that branch
-   as `main` of the new repository. (The history before the extraction lives under `internal/sheet` of UnderDoc; take
-   it along with `git filter-repo` only if it is wanted.)
-3. Tag the first version there (`v0.1.0`).
-4. In UnderDoc: remove `gridport/`, the `replace` line, `COPY gridport` in the `Dockerfile` and the `!gridport` lines of
-   `.dockerignore`, the Dependabot entry for `/gridport`, `scripts/check-gridport.sh` and its step in
-   `scripts/check.sh`; then
-   `go get github.com/Ollornog/gridport@v0.1.0` and `go mod tidy`. No import changes. `cmd/golicenses` then lists
-   gridport with its version, as any other module.
-5. LibreOffice comes along: `tools/libreoffice/run.sh` builds its own image (`tools/libreoffice/Dockerfile`, the base
-   for Dependabot's `docker` entry); UnderDoc keeps only the image of its T-1 measurement.
+gridport began as the spreadsheet reader of UnderDoc and moved out of it with its history on 2026-12-29 (maintainer
+decision); its module path was `github.com/Ollornog/gridport` from the start, so no import changed.
 
 ## Licence
 
