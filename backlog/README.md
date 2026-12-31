@@ -8,6 +8,6 @@ Konventionen: [README-KONVENTION.md](README-KONVENTION.md).
 ## Meilensteine
 
 * ☑ **[M-1](M-1-first-release.md)** First public release 0.1.0
-* ☐ **[M-2](M-2-show-as-the-programs-show.md)** Show numbers as the spreadsheet programs show them
+* ☑ **[M-2](M-2-show-as-the-programs-show.md)** Show numbers as the spreadsheet programs show them
 
 Aufgaben, Fehler und Entscheidungen: die Einzeldateien hier, oder `python3 scripts/_backlog.py list --alle`.

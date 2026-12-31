@@ -2,7 +2,7 @@
 id: M-2
 type: Milestone
 title: "Show numbers as the spreadsheet programs show them"
-status: offen
+status: erledigt
 created: 2026-12-29
 ---
 
